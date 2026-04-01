@@ -58,6 +58,34 @@ make test-one TEST=tests/unit/test_smoke.py
 make check
 ```
 
+## Research Topic Assistant MVP
+
+Set the OpenAI API key, then run the app locally:
+
+```sh
+export OPENAI_API_KEY=your_key
+export OPENAI_MODEL=gpt-4.1-mini
+uv run uvicorn demo.web.app:app --reload
+```
+
+Open `http://127.0.0.1:8000`.
+
+DeepSeek can be used through the same OpenAI-compatible variables:
+
+```sh
+export OPENAI_API_KEY=your_deepseek_key
+export OPENAI_BASE_URL=https://api.deepseek.com
+export OPENAI_MODEL=deepseek-chat
+uv run uvicorn demo.web.app:app --reload
+```
+
+For a deterministic browser smoke test without calling OpenAI, run:
+
+```sh
+DEMO_USE_MOCK_ADVISOR=1 uv run uvicorn demo.web.app:app --reload
+npm run test:e2e
+```
+
 ## Notes
 
 - `tasks/` is intentionally local-only.

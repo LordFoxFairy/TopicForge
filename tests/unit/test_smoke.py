@@ -6,7 +6,7 @@ def test_version_is_defined() -> None:
     assert __version__ == "0.1.0"
 
 
-def test_main_prints_ready_message(capsys) -> None:
+def test_main_prints_run_hint(capsys) -> None:
     main()
     captured = capsys.readouterr()
-    assert captured.out.strip() == "demo workspace is ready"
+    assert "uv run uvicorn demo.web.app:app --reload" in captured.out.strip()

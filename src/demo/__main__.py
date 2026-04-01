@@ -1,5 +1,5 @@
 def main() -> None:
-    print("demo workspace is ready")
+    print("Run the web demo with: uv run uvicorn demo.web.app:app --reload")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Minimal MVP Demo</p>
+        <h1>Research Topic Assistant</h1>
+        <p class="subtitle">
+          Enter a research brief, let the agent search and compare directions, then keep refining in the same session.
+        </p>
+      </section>
+
+      <section class="panel">
+        <form id="chat-form">
+          <label for="message">Research brief</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="6"
+            placeholder="Example: I want an AI4Healthcare topic that is feasible, has novelty, and can be demonstrated as a small MVP in low-resource clinics."
+            required
+          ></textarea>
+          <button type="submit">Generate Recommendation</button>
+        </form>
+        <p id="status" class="status"></p>
+      </section>
+
+      <section id="result" class="result hidden">
+        <article class="card">
+          <h2>Request Summary</h2>
+          <p id="request-summary"></p>
+        </article>
+
+        <article class="card">
+          <h2>Candidate Directions</h2>
+          <div id="directions" class="stack"></div>
+        </article>
+
+        <article class="card">
+          <h2>Recommendation</h2>
+          <p id="recommended-direction" class="highlight"></p>
+          <p id="recommendation-reason"></p>
+        </article>
+
+        <article class="card split-card">
+          <div>
+            <h2>Comparison</h2>
+            <ul id="comparison"></ul>
+          </div>
+          <div>
+            <h2>Next Steps</h2>
+            <ul id="next-steps"></ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Evidence</h2>
+          <div id="evidence" class="stack"></div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("chat-form");
+      const statusNode = document.getElementById("status");
+      const resultNode = document.getElementById("result");
+      let sessionId = window.localStorage.getItem("research-session-id") || null;
+
+      function renderList(targetId, items) {
+        const container = document.getElementById(targetId);
+        container.innerHTML = "";
+        for (const item of items) {
+          const li = document.createElement("li");
+          li.textContent = item;
+          container.appendChild(li);
+        }
+      }
+
+      function renderDirections(directions) {
+        const container = document.getElementById("directions");
+        container.innerHTML = "";
+        for (const direction of directions) {
+          const article = document.createElement("article");
+          article.className = "direction";
+          article.innerHTML = `
+            <h3>${direction.title}</h3>
+            <p>${direction.summary}</p>
+            <p><strong>Novelty:</strong> ${direction.novelty}</p>
+            <p><strong>Feasibility:</strong> ${direction.feasibility}</p>
+            <p><strong>Risks:</strong> ${direction.risks.join(", ") || "None noted"}</p>
+          `;
+          container.appendChild(article);
+        }
+      }
+
+      function renderEvidence(evidenceItems) {
+        const container = document.getElementById("evidence");
+        container.innerHTML = "";
+        for (const item of evidenceItems) {
+          const article = document.createElement("article");
+          article.className = "evidence";
+          article.innerHTML = `
+            <a href="${item.url}" target="_blank" rel="noreferrer">${item.title}</a>
+            <p>${item.snippet}</p>
+          `;
+          container.appendChild(article);
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = document.getElementById("message").value.trim();
+        if (!message) {
+          statusNode.textContent = "Please enter a research brief.";
+          return;
+        }
+
+        statusNode.textContent = "Running agent loop...";
+
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            session_id: sessionId,
+            message,
+          }),
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          statusNode.textContent = payload.detail || "Request failed.";
+          return;
+        }
+
+        sessionId = payload.session_id;
+        window.localStorage.setItem("research-session-id", sessionId);
+
+        document.getElementById("request-summary").textContent = payload.reply.request_summary;
+        document.getElementById("recommended-direction").textContent =
+          payload.reply.recommended_direction;
+        document.getElementById("recommendation-reason").textContent =
+          payload.reply.recommendation_reason;
+        renderList("comparison", payload.reply.comparison);
+        renderList("next-steps", payload.reply.next_steps);
+        renderDirections(payload.reply.directions);
+        renderEvidence(payload.reply.evidence);
+
+        resultNode.classList.remove("hidden");
+        statusNode.textContent = "Recommendation ready. Keep refining in the same session.";
+      });
+    </script>
+  </body>
+</html>

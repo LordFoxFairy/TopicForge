@@ -27,6 +27,11 @@ dist/
 .coverage
 .coverage.*
 htmlcov/
+node_modules/
+playwright-report/
+test-results/
+.env
+.env.local
 
 # IDEs and editors
 .idea/
