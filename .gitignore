@@ -1,6 +1,7 @@
 # Project-specific
 docs/
 tasks/
+tmp/
 
 # Python bytecode
 __pycache__/
@@ -32,15 +33,15 @@ htmlcov/
 .vscode/
 .jbeval/
 
+# Agent-local or sensitive state
+AGENTS.md
+.agents/
+.claude/
+.codex/
+.specify/
+CLAUDE.md
+GEMINI.md
+
 # OS files
 .DS_Store
 Thumbs.db
-
-tmp
-
-# vibe coding
-AGENTS.md
-CLAUDE.md
-GEMINI.md
-.claude/
-.codex/
