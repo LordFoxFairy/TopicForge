@@ -14,25 +14,25 @@ class FakeConversationService:
         return ResearchConversationResult(
             session_id=session_id or "session-test",
             reply=ResearchRecommendation(
-                request_summary=f"Request: {message}",
+                request_summary=f"用户当前想聚焦的研究问题是：{message}",
                 directions=[
                     CandidateDirection(
-                        title="Efficient screening workflow",
-                        summary="Build a compact workflow.",
-                        novelty="Optimizes for real deployment constraints.",
-                        feasibility="High",
-                        risks=["Dataset mismatch"],
+                        title="轻量化筛查工作流",
+                        summary="围绕真实低资源筛查场景设计一个紧凑可验证的工作流。",
+                        novelty="强调部署约束与可落地性，而不是单纯追求排行榜提升。",
+                        feasibility="高",
+                        risks=["数据集与真实场景可能有偏差"],
                     )
                 ],
-                comparison=["This path is simpler than a large multimodal stack."],
-                recommended_direction="Efficient screening workflow",
-                recommendation_reason="It is feasible and measurable.",
-                next_steps=["Collect three recent baselines."],
+                comparison=["这条路线比大而全的多模态方案更容易先做出可信 demo。"],
+                recommended_direction="轻量化筛查工作流",
+                recommendation_reason="它最适合作为当前 MVP 的主线，既容易验证，也容易讲清楚。",
+                next_steps=["先收集三篇最新基线论文，再缩成一个最小实验闭环。"],
                 evidence=[
                     EvidenceItem(
-                        title="Source title",
+                        title="参考来源",
                         url="https://example.com",
-                        snippet="Useful snippet.",
+                        snippet="一段用于支持推荐判断的简短证据。",
                     )
                 ],
             ),
@@ -41,9 +41,7 @@ class FakeConversationService:
 
 class FailingConversationService:
     def handle_message(self, *, session_id: str | None, message: str):
-        raise RuntimeError(
-            "Upstream model request failed. Check provider credentials and availability."
-        )
+        raise RuntimeError("上游模型请求失败，请检查供应商凭证、网络环境或模型可用性。")
 
 
 def test_index_page_renders() -> None:
@@ -52,7 +50,8 @@ def test_index_page_renders() -> None:
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Research Topic Assistant" in response.text
+    assert "科研选题助手" in response.text
+    assert "研究问题输入区" in response.text
 
 
 def test_chat_api_returns_structured_recommendation() -> None:
@@ -68,7 +67,7 @@ def test_chat_api_returns_structured_recommendation() -> None:
     payload = response.json()
     assert response.status_code == 200
     assert payload["session_id"] == "session-test"
-    assert payload["reply"]["recommended_direction"] == "Efficient screening workflow"
+    assert payload["reply"]["recommended_direction"] == "轻量化筛查工作流"
     assert payload["reply"]["evidence"][0]["url"] == "https://example.com"
 
 
@@ -87,6 +86,4 @@ def test_chat_api_returns_bounded_error_for_upstream_failure() -> None:
     response = client.post("/api/chat", json={"message": "Test upstream failure"})
 
     assert response.status_code == 502
-    assert response.json()["detail"] == (
-        "Upstream model request failed. Check provider credentials and availability."
-    )
+    assert response.json()["detail"] == "上游模型请求失败，请检查供应商凭证、网络环境或模型可用性。"

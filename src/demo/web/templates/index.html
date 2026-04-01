@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,60 +9,103 @@
   <body>
     <main class="page">
       <section class="hero">
-        <p class="eyebrow">Minimal MVP Demo</p>
-        <h1>Research Topic Assistant</h1>
-        <p class="subtitle">
-          Enter a research brief, let the agent search and compare directions, then keep refining in the same session.
-        </p>
+        <div>
+          <p class="eyebrow">A 方案 / Conversational Workbench</p>
+          <h1>科研选题助手</h1>
+          <p class="subtitle">
+            用一个自由输入框，帮你把研究兴趣收敛成可讨论、可比较、可验证的选题建议。
+            你可以连续追问，让系统沿同一会话逐步缩小范围。
+          </p>
+        </div>
       </section>
 
-      <section class="panel">
-        <form id="chat-form">
-          <label for="message">Research brief</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="6"
-            placeholder="Example: I want an AI4Healthcare topic that is feasible, has novelty, and can be demonstrated as a small MVP in low-resource clinics."
-            required
-          ></textarea>
-          <button type="submit">Generate Recommendation</button>
-        </form>
-        <p id="status" class="status"></p>
-      </section>
-
-      <section id="result" class="result hidden">
-        <article class="card">
-          <h2>Request Summary</h2>
-          <p id="request-summary"></p>
-        </article>
-
-        <article class="card">
-          <h2>Candidate Directions</h2>
-          <div id="directions" class="stack"></div>
-        </article>
-
-        <article class="card">
-          <h2>Recommendation</h2>
-          <p id="recommended-direction" class="highlight"></p>
-          <p id="recommendation-reason"></p>
-        </article>
-
-        <article class="card split-card">
-          <div>
-            <h2>Comparison</h2>
-            <ul id="comparison"></ul>
+      <section class="workspace">
+        <section class="panel composer-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-label">研究问题输入区</p>
+              <h2>把你当前想研究的方向直接说出来</h2>
+            </div>
+            <span id="session-chip" class="session-chip">新会话</span>
           </div>
-          <div>
-            <h2>Next Steps</h2>
-            <ul id="next-steps"></ul>
-          </div>
-        </article>
 
-        <article class="card">
-          <h2>Evidence</h2>
-          <div id="evidence" class="stack"></div>
-        </article>
+          <form id="chat-form">
+            <label for="message">研究 brief</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="8"
+              placeholder="例如：我想做一个 AI4Healthcare 方向，要求能在低资源筛查场景中落地，最好兼顾可行性、创新性和 demo 展示。"
+              required
+            ></textarea>
+
+            <div class="quick-prompts">
+              <button type="button" class="ghost-pill" data-prompt="我想做一个适合低资源基层筛查场景的 AI 医疗方向，请优先考虑可行性。">低资源基层筛查</button>
+              <button type="button" class="ghost-pill" data-prompt="我更偏向工程落地，请给我一个可以快速做成 demo 的 AI 医疗研究方向。">偏工程落地</button>
+              <button type="button" class="ghost-pill" data-prompt="我更在意创新性和论文叙事，请帮我比较几个更有研究味道的方向。">偏创新研究</button>
+            </div>
+
+            <button id="submit-button" type="submit">生成选题建议</button>
+          </form>
+
+          <div class="status-board">
+            <p class="panel-label">当前状态</p>
+            <p id="status" class="status">等待输入。</p>
+            <div class="status-steps">
+              <span>检索</span>
+              <span>比较</span>
+              <span>收敛</span>
+              <span>建议</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="result" class="result hidden">
+          <article class="card recommendation-card">
+            <div class="recommendation-topline">
+              <p class="panel-label">最推荐方向</p>
+              <span class="recommendation-tag">研究决策结论</span>
+            </div>
+            <p id="recommended-direction" class="highlight"></p>
+            <p id="recommendation-reason" class="recommendation-reason"></p>
+            <div class="refine-actions">
+              <button type="button" class="ghost-pill refine-button" data-prompt="请基于当前推荐方向，再偏工程落地一些。">再偏工程落地</button>
+              <button type="button" class="ghost-pill refine-button" data-prompt="请基于当前推荐方向，再偏学术创新一些。">再偏学术创新</button>
+              <button type="button" class="ghost-pill refine-button" data-prompt="请把当前推荐方向压缩成一个最小 demo 路线。">压成最小 demo</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <p class="panel-label">你的问题被理解成了什么</p>
+            <h2>研究问题摘要</h2>
+            <p id="request-summary"></p>
+          </article>
+
+          <article class="card">
+            <p class="panel-label">候选方向</p>
+            <h2>可选研究路线比较</h2>
+            <div id="directions" class="stack"></div>
+          </article>
+
+          <article class="card split-card">
+            <div>
+              <p class="panel-label">收敛依据</p>
+              <h2>核心比较</h2>
+              <ul id="comparison"></ul>
+            </div>
+            <div>
+              <p class="panel-label">接下来做什么</p>
+              <h2>最小实施建议</h2>
+              <ul id="next-steps"></ul>
+            </div>
+          </article>
+
+          <article class="card">
+            <p class="panel-label">外部依据</p>
+            <h2>参考来源</h2>
+            <div id="evidence" class="stack"></div>
+          </article>
+        </section>
       </section>
     </main>
 
@@ -70,11 +113,24 @@
       const form = document.getElementById("chat-form");
       const statusNode = document.getElementById("status");
       const resultNode = document.getElementById("result");
+      const messageInput = document.getElementById("message");
+      const submitButton = document.getElementById("submit-button");
+      const sessionChip = document.getElementById("session-chip");
       let sessionId = window.localStorage.getItem("research-session-id") || null;
+
+      function updateSessionChip() {
+        sessionChip.textContent = sessionId ? "连续追问中" : "新会话";
+      }
 
       function renderList(targetId, items) {
         const container = document.getElementById(targetId);
         container.innerHTML = "";
+        if (!items.length) {
+          const li = document.createElement("li");
+          li.textContent = "当前没有返回可展示内容。";
+          container.appendChild(li);
+          return;
+        }
         for (const item of items) {
           const li = document.createElement("li");
           li.textContent = item;
@@ -85,15 +141,24 @@
       function renderDirections(directions) {
         const container = document.getElementById("directions");
         container.innerHTML = "";
+        if (!directions.length) {
+          const article = document.createElement("article");
+          article.className = "direction";
+          article.textContent = "当前没有返回候选方向。";
+          container.appendChild(article);
+          return;
+        }
         for (const direction of directions) {
           const article = document.createElement("article");
           article.className = "direction";
           article.innerHTML = `
-            <h3>${direction.title}</h3>
+            <div class="direction-head">
+              <h3>${direction.title}</h3>
+              <span class="meta-chip">可行性：${direction.feasibility}</span>
+            </div>
             <p>${direction.summary}</p>
-            <p><strong>Novelty:</strong> ${direction.novelty}</p>
-            <p><strong>Feasibility:</strong> ${direction.feasibility}</p>
-            <p><strong>Risks:</strong> ${direction.risks.join(", ") || "None noted"}</p>
+            <p><strong>创新点：</strong>${direction.novelty}</p>
+            <p><strong>风险：</strong>${direction.risks.join("；") || "暂无明显风险"}</p>
           `;
           container.appendChild(article);
         }
@@ -102,59 +167,86 @@
       function renderEvidence(evidenceItems) {
         const container = document.getElementById("evidence");
         container.innerHTML = "";
-        for (const item of evidenceItems) {
+        if (!evidenceItems.length) {
+          const article = document.createElement("article");
+          article.className = "evidence";
+          article.textContent = "当前没有返回外部依据，请把这轮结论当作待核验建议。";
+          container.appendChild(article);
+          return;
+        }
+        evidenceItems.forEach((item, index) => {
           const article = document.createElement("article");
           article.className = "evidence";
           article.innerHTML = `
+            <p class="evidence-index">依据 ${index + 1}</p>
             <a href="${item.url}" target="_blank" rel="noreferrer">${item.title}</a>
             <p>${item.snippet}</p>
           `;
           container.appendChild(article);
-        }
+        });
       }
+
+      document.querySelectorAll("[data-prompt]").forEach((button) => {
+        button.addEventListener("click", () => {
+          messageInput.value = button.dataset.prompt;
+          messageInput.focus();
+        });
+      });
+
+      updateSessionChip();
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const message = document.getElementById("message").value.trim();
+        const message = messageInput.value.trim();
         if (!message) {
-          statusNode.textContent = "Please enter a research brief.";
+          statusNode.textContent = "请先输入研究 brief。";
           return;
         }
 
-        statusNode.textContent = "Running agent loop...";
+        submitButton.disabled = true;
+        submitButton.textContent = "分析中...";
+        statusNode.textContent = "正在检索、比较并收敛推荐方向，请稍等。";
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              session_id: sessionId,
+              message,
+            }),
+          });
 
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            session_id: sessionId,
-            message,
-          }),
-        });
+          const payload = await response.json();
+          if (!response.ok) {
+            statusNode.textContent = payload.detail || "请求失败，请稍后重试。";
+            return;
+          }
 
-        const payload = await response.json();
-        if (!response.ok) {
-          statusNode.textContent = payload.detail || "Request failed.";
-          return;
+          sessionId = payload.session_id;
+          window.localStorage.setItem("research-session-id", sessionId);
+          updateSessionChip();
+
+          document.getElementById("request-summary").textContent = payload.reply.request_summary;
+          document.getElementById("recommended-direction").textContent =
+            payload.reply.recommended_direction;
+          document.getElementById("recommendation-reason").textContent =
+            payload.reply.recommendation_reason;
+          renderList("comparison", payload.reply.comparison);
+          renderList("next-steps", payload.reply.next_steps);
+          renderDirections(payload.reply.directions);
+          renderEvidence(payload.reply.evidence);
+
+          resultNode.classList.remove("hidden");
+          statusNode.textContent = "建议已生成。你可以直接继续追问，让系统沿当前会话继续收敛。";
+        } catch (error) {
+          console.error(error);
+          statusNode.textContent = "请求过程中发生网络错误，请稍后重试。";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = sessionId ? "继续追问 / 重新生成" : "生成选题建议";
         }
-
-        sessionId = payload.session_id;
-        window.localStorage.setItem("research-session-id", sessionId);
-
-        document.getElementById("request-summary").textContent = payload.reply.request_summary;
-        document.getElementById("recommended-direction").textContent =
-          payload.reply.recommended_direction;
-        document.getElementById("recommendation-reason").textContent =
-          payload.reply.recommendation_reason;
-        renderList("comparison", payload.reply.comparison);
-        renderList("next-steps", payload.reply.next_steps);
-        renderDirections(payload.reply.directions);
-        renderEvidence(payload.reply.evidence);
-
-        resultNode.classList.remove("hidden");
-        statusNode.textContent = "Recommendation ready. Keep refining in the same session.";
       });
     </script>
   </body>

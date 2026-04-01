@@ -2,6 +2,7 @@
 docs/
 tasks/
 tmp/
+.superpowers/
 
 # Python bytecode
 __pycache__/

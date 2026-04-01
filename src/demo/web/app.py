@@ -32,7 +32,7 @@ def get_service() -> ResearchConversationService:
 
 
 def create_app(service: ResearchConversationService | None = None) -> FastAPI:
-    app = FastAPI(title="Research Topic Assistant")
+    app = FastAPI(title="科研选题助手")
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
     resolved_service = service
@@ -45,7 +45,7 @@ def create_app(service: ResearchConversationService | None = None) -> FastAPI:
         return templates.TemplateResponse(
             request=request,
             name="index.html",
-            context={"title": "Research Topic Assistant"},
+            context={"title": "科研选题助手"},
         )
 
     @app.post("/api/chat")

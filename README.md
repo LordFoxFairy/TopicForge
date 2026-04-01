@@ -1,51 +1,50 @@
 # Demo
 
-Personal-first Codex workspace configured for Spec-Driven Development first and
-Test-Driven Development immediately after.
+这是一个面向个人高效开发的 Codex 工作区，主流程是先做 `SDD`，然后立刻进入
+`TDD`。仓库里已经包含一个最小可闭环的“科研选题助手”Web MVP。
 
-## What This Repo Optimizes For
+## 仓库目标
 
-- Specs, plans, and tasks live next to the code instead of inside chat history.
-- Codex has stable repo-level guidance through `AGENTS.md`, `.codex/`, and
-  `.specify/`.
-- Day-to-day development stays fast through a small set of `make` commands.
+- 让 spec、plan、task、代码、测试落在仓库里，而不是散落在对话里。
+- 让 Codex 通过 `AGENTS.md`、`.codex/`、`.specify/` 获得稳定的项目级约束。
+- 让日常开发只需要少量固定命令，不需要重新搭工作流。
 
-## Default Workflow
+## 默认工作流
 
-1. Create the next numbered feature:
+1. 新建下一个 feature：
 
    ```sh
    make feature DESC="Add a useful capability"
    ```
 
-2. In Codex, run the spec workflow:
+2. 在 Codex 中按顺序执行：
 
    - `$speckit-specify`
-   - `$speckit-clarify` when needed
+   - `$speckit-clarify`
    - `$speckit-plan`
    - `$speckit-tasks`
    - `$speckit-implement`
 
-3. Implement each user story with failing tests first.
-4. Finish by running:
+3. 每个用户故事先写失败测试，再补实现。
+4. 收尾统一执行：
 
    ```sh
    make check
    ```
 
-## Project Layout
+## 项目结构
 
 ```text
-.agents/          # Shared Spec Kit skills for Codex
-.codex/           # Project-level Codex runtime config
-.specify/         # Spec Kit templates, scripts, constitution
-specs/            # Feature specs, plans, tasks, research
-src/              # Application code
-tests/            # Unit, integration, and contract tests
-tasks/            # Local-only scratchpad, ignored by git
+.agents/          # Spec Kit 相关技能
+.codex/           # 项目级 Codex 运行配置
+.specify/         # Spec Kit 模板、脚本、constitution
+specs/            # Feature specs / plans / tasks
+src/              # 应用代码
+tests/            # 单测、集成、契约、e2e
+tasks/            # 本地 scratchpad，默认不进 Git
 ```
 
-## Commands
+## 常用命令
 
 ```sh
 make bootstrap
@@ -58,37 +57,134 @@ make test-one TEST=tests/unit/test_smoke.py
 make check
 ```
 
-## Research Topic Assistant MVP
+## 科研选题助手 MVP 运行方式
 
-Set the OpenAI API key, then run the app locally:
+统一使用 OpenAI 兼容环境变量。若你使用 DeepSeek，推荐直接写入 `.env`：
 
 ```sh
-export OPENAI_API_KEY=your_key
-export OPENAI_MODEL=gpt-4.1-mini
+OPENAI_API_KEY=your_deepseek_key
+OPENAI_BASE_URL=https://api.deepseek.com
+OPENAI_MODEL=deepseek-chat
+```
+
+启动本地服务：
+
+```sh
 uv run uvicorn demo.web.app:app --reload
 ```
 
-Open `http://127.0.0.1:8000`.
+打开 `http://127.0.0.1:8000`。
 
-DeepSeek can be used through the same OpenAI-compatible variables:
+当前完成态界面如下：
 
-```sh
-export OPENAI_API_KEY=your_deepseek_key
-export OPENAI_BASE_URL=https://api.deepseek.com
-export OPENAI_MODEL=deepseek-chat
-uv run uvicorn demo.web.app:app --reload
-```
+![科研选题助手完成界面](assets/readme/research-assistant-ui.png)
 
-For a deterministic browser smoke test without calling OpenAI, run:
+如果只想跑稳定的浏览器烟测，不走真实模型，可使用：
 
 ```sh
 DEMO_USE_MOCK_ADVISOR=1 uv run uvicorn demo.web.app:app --reload
 npm run test:e2e
 ```
 
-## Notes
+## 科研选题助手方案说明
 
-- `tasks/` is intentionally local-only.
-- `docs/` is currently ignored and reserved for non-workflow assets.
-- `.agents/skills/` and `.specify/` are part of the shared workflow; do not
-  casually edit them during normal feature work.
+### 1. 目标用户与核心任务
+
+本系统面向“已经有大致研究兴趣，但还没有收敛成可执行选题”的研究者或工程型学生。
+用户的核心任务不是直接生成论文，也不是自动做实验，而是把模糊兴趣压缩成一个
+更适合当前阶段推进的研究方向，并给出为什么选它、它和其他方向相比差在哪、
+下一步该怎么开始。
+
+### 2. 系统边界与能力结构
+
+这版只做最小 MVP 闭环，不做复杂表单、RAG、知识库、任务编排平台，也不尝试替代
+完整科研流程。系统能力分成三层：
+
+- 输入层：接收用户自由描述的研究兴趣、约束、资源条件和偏好。
+- 决策层：通过 agent 调用外部检索工具，对候选方向做检索、梳理、比较、收敛。
+- 输出层：返回结构化研究建议，包括推荐方向、备选方向对比、理由、下一步和证据。
+
+### 3. 用户输入与系统输出如何组织
+
+用户输入采用 A 方案，也就是单输入框工作台。用户直接说出“我想研究什么、偏工程
+还是偏论文、有哪些资源约束”，系统围绕这一段 brief 连续追问和迭代。
+
+系统输出在页面上按固定结构组织：
+
+- 最推荐方向
+- 研究问题摘要
+- 候选研究路线比较
+- 核心比较
+- 最小实施建议
+- 参考来源
+
+这样既保留了对话灵活性，也不会把结果变成一大段难读长文。
+
+### 4. 检索、梳理、比较、收敛的核心 workflow
+
+整体 workflow 如下：
+
+1. 用户输入一个研究 brief。
+2. Agent 根据 brief 判断需要补充哪类外部证据。
+3. 调用 `search_web`、`search_arxiv`、`search_crossref` 三类独立工具完成检索。
+4. 从检索结果里提炼 2 到 3 个候选方向。
+5. 对候选方向做可行性、创新性、风险和 demo 可闭环程度比较。
+6. 收敛出一个最推荐方向，并给出原因与最小下一步。
+7. 用户继续追问，沿同一 session 逐步缩小范围。
+
+这条链路的重点不是“搜得越多越好”，而是让系统能完成一次真正的决策闭环。
+
+### 5. 数据源、引用机制、来源分级和中英处理规则
+
+数据源采用三类：
+
+- `Web`：趋势、项目页、数据集、社区信息
+- `arXiv`：预印本、近期技术方向
+- `Crossref`：正式论文元数据和引用线索
+
+引用机制采用“结构化证据列表”，每条证据至少包含标题、链接和一句摘要。来源分级上，
+论文级证据优先于泛网页信息，正式出版线索优先于口语化描述。语言处理上，检索允许中英
+混合，但最终输出固定为简体中文，避免用户再自行翻译和整理。
+
+### 6. 用户如何验证结果，哪些步骤需要人工确认
+
+本系统输出的是“待验证的研究建议”，不是最终事实。用户至少需要人工确认以下步骤：
+
+- 推荐方向是否真的符合自己的资源、时间和导师预期
+- 证据链接是否支持系统给出的判断
+- 候选方向中的风险是否被低估
+- 下一步实验路径是否真的能在当前条件下落地
+
+也就是说，系统负责把模糊问题整理成更好判断的对象，但最终选题仍需要人来拍板。
+
+### 7. 评估方案，以及如何判断系统真的帮助了科研选题
+
+判断系统是否有效，不看“回答像不像 AI”，而看它是否缩短了选题收敛时间。可以用以下
+几个维度评估：
+
+- 用户是否能在一轮对话后得到明确的首选方向
+- 用户是否能看懂为什么推荐这个方向，而不是另一个
+- 推荐里是否包含真实可点开的外部依据
+- 用户是否能直接根据“最小实施建议”开始做 demo 或文献梳理
+- 连续追问后，方向是否越来越收敛，而不是越来越发散
+
+如果这些指标成立，就说明系统确实在帮助科研选题，而不是只生成漂亮文字。
+
+### 8. 最终交付物
+
+这版最终交付物是一个真实可运行的 `demo`：
+
+- 一个极简 Web 页面原型
+- 一个基于 `LangChain 1.x + create_agent` 的最小研究决策链路
+- 一组独立检索工具
+- 一份结构化输出接口
+- 一套基础测试与浏览器验证脚本
+
+它的目标不是做全功能产品，而是先证明“研究兴趣 -> 候选方向比较 -> 推荐结论 -> 下一步”
+这条最小闭环是成立的。
+
+## 备注
+
+- `tasks/` 默认只用于本地计划和复盘。
+- `docs/` 当前仍被 `.gitignore` 忽略，适合放本地补充文档。
+- `.agents/skills/` 和 `.specify/` 属于共享工作流资产，正常开发时不要随意改动。
